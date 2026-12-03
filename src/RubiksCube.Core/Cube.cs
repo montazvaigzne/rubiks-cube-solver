@@ -3,6 +3,12 @@
 public class Cube
 {
     public Color[] State { get; private set; }
+
+    // While RecordMoves is on, every turn is appended here in standard notation
+    // (R, R', M2 ...). The solver turns this on so it can show the solution steps
+    public List<string> MoveLog { get; } = [];
+    public bool RecordMoves { get; set; }
+
     public Cube()
     {
         State = new Color[54];
@@ -115,6 +121,15 @@ public class Cube
         }
     }
 
+    // Records one quarter turn. All moves go through here so the log always
+    // matches the standard notation used by the solver and the UI
+    private void LogTurn(string face, bool clockwise)
+    {
+        if (!RecordMoves) return;
+
+        MoveLog.Add(clockwise ? face : face + "'");
+    }
+
     // =================================================================================
     // MOVE METHODS
     // The logic for these arrays is based on a 3D cube visualization (see cubeHelper.html).
@@ -127,6 +142,7 @@ public class Cube
     // =================================================================================
     public void MoveU(bool clockwise)
     {
+        LogTurn("U", clockwise);
         RotateFace(Face.Up, clockwise);
 
         int[] topFront = [18, 19, 20];
@@ -139,6 +155,7 @@ public class Cube
 
     public void MoveD(bool clockwise)
     {
+        LogTurn("D", clockwise);
         RotateFace(Face.Down, clockwise);
 
         int[] bottomFront = [24, 25, 26];
@@ -151,6 +168,7 @@ public class Cube
 
     public void MoveR(bool clockwise)
     {
+        LogTurn("R", clockwise);
         RotateFace(Face.Right, clockwise);
 
         int[] rightFront = [20, 23, 26];
@@ -163,6 +181,7 @@ public class Cube
 
     public void MoveL(bool clockwise)
     {
+        LogTurn("L", clockwise);
         RotateFace(Face.Left, clockwise);
 
         int[] leftUp = [0, 3, 6];
@@ -175,6 +194,7 @@ public class Cube
 
     public void MoveF(bool clockwise)
     {
+        LogTurn("F", clockwise);
         RotateFace(Face.Front, clockwise);
 
         int[] bottomUp = [6, 7, 8];
@@ -187,6 +207,7 @@ public class Cube
 
     public void MoveB(bool clockwise)
     {
+        LogTurn("B", clockwise);
         RotateFace(Face.Back, clockwise);
 
         int[] topUp = [0, 1, 2];
@@ -201,6 +222,8 @@ public class Cube
     // So M is the same direction as L: Up -> Front -> Down -> Back -> Up
     public void MoveM(bool clockwise)
     {
+        LogTurn("M", clockwise);
+
         // Each cycle is one 4-cycle of stickers: U -> F -> D -> B -> U
         // The four strips are listed in the order they appear around the slice,
         // and element i of every strip is the same point of the ring.
@@ -225,19 +248,4 @@ public class Cube
         }
         return true;
     }
-
-    // 2 methods for future use, maybe later put not here, but in the solver class.
-    //public Cube Clone()
-    //{
-    //    Cube newCube = new Cube();
-    //    for (int i = 0; i < 54; i++)
-    //    {
-    //        newCube.State[i] = this.State[i];
-    //    }
-    //    return newCube;
-    //}
-
-    //public string ToFaceletString() 
-    //{ 
-    //}
 }
