@@ -4,6 +4,11 @@
     <ProjectReference Include="..\RubiksCube.Core\RubiksCube.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="StbImageResizeSharp" Version="0.97.1" />
+    <PackageReference Include="StbImageSharp" Version="2.30.16" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
