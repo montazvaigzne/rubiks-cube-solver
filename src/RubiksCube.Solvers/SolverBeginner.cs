@@ -4,6 +4,62 @@ namespace RubiksCube.Solvers;
 
 public class SolverBeginner
 {
+    // Solves the whole cube and returns the moves grouped by stage
+    // The cube is left in the solved state. Throws when the cube cannot be solved,
+    // which only happens when the state is not a real cube (see CubeValidator)
+    public static List<SolveStage> Solve(Cube cube)
+    {
+        List<SolveStage> stages = [];
+
+        // A cube whose white cross is already in place does not need the daisy detour,
+        // and building one would only move the cross away and bring it back
+        if (!IsWhiteCrossSolved(cube))
+        {
+            stages.Add(RunStage(cube, "daisy", "1. Daisy",
+                "Put the four white edge stickers around the yellow centre on the bottom.", SolveDaisy));
+        }
+
+        stages.AddRange(
+        [
+            RunStage(cube, "white-cross", "2. White cross",
+                "Bring the four white edge stickers next to the white centre.", SolveWhiteCross),
+
+            RunStage(cube, "first-layer", "3. White corners",
+                "Insert the four white corners to finish the first layer.", SolveFirstLayer),
+
+            RunStage(cube, "middle-layer", "4. Second layer",
+                "Insert the four edges that have no white or yellow.", SolveMiddleLayer),
+
+            RunStage(cube, "oll", "5. Yellow face",
+                "2-look OLL: first the yellow edges, then the yellow corners.", SolveOLL),
+
+            RunStage(cube, "pll", "6. Last layer pieces",
+                "2-look PLL: first the corners, then the edges.", SolvePLL)
+        ]);
+
+        // The solver must never hand back a solution that does not solve the cube
+        if (!cube.IsSolved())
+        {
+            throw new InvalidOperationException("The solver could not solve this cube.");
+        }
+
+        return stages;
+    }
+
+    // Runs one stage and collects the moves it made
+    private static SolveStage RunStage(Cube cube, string key, string title, string hint, Action<Cube> solve)
+    {
+        cube.MoveLog.Clear();
+        cube.RecordMoves = true;
+        solve(cube);
+        cube.RecordMoves = false;
+
+        // The cube records single quarter turns, the user reads merged ones
+        List<string> moves = MoveInterpreter.Simplify(cube.MoveLog);
+
+        return new SolveStage(key, title, hint, MoveDescriber.DescribeAll(moves));
+    }
+
     // Finds the edge piece on the cube that matches the two specified colors
     public static (int, int) FindEdge(Cube cube, Color color1, Color color2)
     {
@@ -120,7 +176,8 @@ public class SolverBeginner
     }
 
     // Checks if the white cross is already solved (all 4 edges are in place)
-    private static bool IsWhiteCrossSolved(Cube cube)
+    // Public because Solve() uses it to decide whether the daisy stage is needed
+    public static bool IsWhiteCrossSolved(Cube cube)
     {
         return cube.GetColor(7) == Color.White && cube.GetColor(19) == Color.Green &&
                cube.GetColor(5) == Color.White && cube.GetColor(10) == Color.Red &&
