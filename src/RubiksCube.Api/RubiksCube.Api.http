@@ -1,6 +1,36 @@
 @RubiksCube.Api_HostAddress = http://localhost:5082
 
-GET {{RubiksCube.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+GET {{RubiksCube.Api_HostAddress}}/api/health
+Accept: text/plain
 
 ###
+
+POST {{RubiksCube.Api_HostAddress}}/api/cube/validate
+Content-Type: application/json
+
+{
+  "stickers": [
+    "white", "white", "white", "white", "white", "white", "white", "white", "white",
+    "red", "red", "red", "red", "red", "red", "red", "red", "red",
+    "green", "green", "green", "green", "green", "green", "green", "green", "green",
+    "yellow", "yellow", "yellow", "yellow", "yellow", "yellow", "yellow", "yellow", "yellow",
+    "orange", "orange", "orange", "orange", "orange", "orange", "orange", "orange", "orange",
+    "blue", "blue", "blue", "blue", "blue", "blue", "blue", "blue", "blue"
+  ]
+}
+
+###
+
+POST {{RubiksCube.Api_HostAddress}}/api/cube/solve
+Content-Type: application/json
+
+{
+  "stickers": [
+    "white", "white", "white", "white", "white", "white", "white", "white", "white",
+    "red", "red", "red", "red", "red", "red", "red", "red", "red",
+    "green", "green", "green", "green", "green", "green", "green", "green", "green",
+    "yellow", "yellow", "yellow", "yellow", "yellow", "yellow", "yellow", "yellow", "yellow",
+    "orange", "orange", "orange", "orange", "orange", "orange", "orange", "orange", "orange",
+    "blue", "blue", "blue", "blue", "blue", "blue", "blue", "blue", "blue"
+  ]
+}

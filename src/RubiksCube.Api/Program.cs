@@ -1,19 +1,21 @@
+using RubiksCube.Api;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+// The frontend is plain HTML/CSS/JS in wwwroot, so it is served from the same port
+// as the API and the browser never needs CORS or a second server
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
-// test endpoint, to check if the system is working
-app.MapGet("/api/health", () => "System is running!");
+app.MapCubeEndpoints();
 
 app.Run();

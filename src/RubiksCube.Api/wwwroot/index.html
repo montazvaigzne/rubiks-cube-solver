@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rubik's Cube Solver</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="logo" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+        <div>
+            <h1>Rubik's Cube Solver</h1>
+            <p class="tagline">Photograph the six faces, check the colours, follow the steps.</p>
+        </div>
+    </div>
+
+    <ol class="steps" id="stepbar">
+        <li data-step="upload" class="current">Photos</li>
+        <li data-step="review">Check</li>
+        <li data-step="solution">Solve</li>
+    </ol>
+</header>
+
+<div class="alert" id="alert" hidden></div>
+
+<main>
+
+    <!-- ================= PHOTOS ================= -->
+    <section class="view" id="view-upload">
+
+        <div class="card intro">
+            <h2>Take six photos</h2>
+            <p>
+                Hold the cube the same way for every photo: <strong>white on top, green in front</strong>.
+                Fill the picture with one face and keep the cube straight, so the picture can be cut
+                into a 3×3 grid.
+            </p>
+            <button id="open-guide" class="guide-open">
+                <span class="guide-open-cube" aria-hidden="true"></span>
+                How to hold the cube for each photo
+            </button>
+            <ul class="hints">
+                <li>One photo per face. JPG or PNG, up to 4 MB.</li>
+                <li>After you pick a photo, drag the square over the face so only the cube is read.</li>
+                <li>Even light matters most &mdash; shadows are the usual reason a colour is read wrong.</li>
+                <li>Nothing is sent anywhere, the photos are read by this app on your machine.</li>
+            </ul>
+        </div>
+
+        <div class="net" id="upload-net"></div>
+
+        <div class="actions">
+            <button id="recognise" class="primary" disabled>Read the colours</button>
+            <button id="manual" class="ghost">Enter the cube by hand</button>
+            <span class="status" id="upload-status"></span>
+        </div>
+
+    </section>
+
+    <!-- ================= REVIEW ================= -->
+    <section class="view" id="view-review" hidden>
+
+        <div class="review-layout">
+
+            <div class="card">
+                <div class="card-head">
+                    <h2>Check the colours</h2>
+                    <p>
+                        Pick a colour below, then click a sticker to paint it.
+                        If a photo was turned, rotate that face instead.
+                    </p>
+                </div>
+
+                <div class="palette" id="palette"></div>
+                <div class="net" id="cube-net"></div>
+                <div class="counts" id="counts"></div>
+            </div>
+
+            <aside class="card side">
+                <div class="card-head">
+                    <h2>Problems</h2>
+                    <p>Every colour must appear nine times, and the cube must be physically possible.</p>
+                </div>
+
+                <div class="issues" id="issues"></div>
+
+                <div class="actions column">
+                    <button id="solve" class="primary">Solve the cube</button>
+                    <button id="back-upload" class="ghost">Back to photos</button>
+                </div>
+            </aside>
+
+        </div>
+
+    </section>
+
+    <!-- ================= SOLUTION ================= -->
+    <section class="view" id="view-solution" hidden>
+
+        <div class="card">
+            <div class="card-head">
+                <h2>Solution</h2>
+                <p id="solution-summary"></p>
+            </div>
+
+            <div class="cube-panel">
+                <div class="cube-viewport" id="cube-viewport" title="Drag to turn the view">
+                    <div class="cube-scene" id="cube-scene"></div>
+                </div>
+
+                <div class="cube-side">
+                    <p class="cube-caption" id="cube-caption">The cube is at the start.</p>
+
+                    <div class="cube-controls">
+                        <button id="cube-prev" class="ghost small" title="Previous move">&lsaquo; Prev</button>
+                        <button id="cube-play" class="primary small" title="Play the solution">Play</button>
+                        <button id="cube-next" class="ghost small" title="Next move">Next &rsaquo;</button>
+                    </div>
+
+                    <div class="cube-controls">
+                        <label class="speed">
+                            Speed
+                            <select id="cube-speed">
+                                <option value="0.5">0.5&times;</option>
+                                <option value="1" selected>1&times;</option>
+                                <option value="2">2&times;</option>
+                                <option value="3">3&times;</option>
+                            </select>
+                        </label>
+                        <button id="cube-reset-view" class="ghost small">Reset view</button>
+                    </div>
+
+                    <p class="cube-hint">Drag the cube to look at it from another side.</p>
+                </div>
+            </div>
+
+            <div class="legend" id="legend"></div>
+            <div id="stages"></div>
+
+            <div class="actions">
+                <button id="restart" class="ghost">Solve another cube</button>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    Layer by layer: daisy &rarr; white cross &rarr; white corners &rarr; second layer &rarr; yellow face (OLL)
+    &rarr; last layer pieces (PLL).
+</footer>
+
+<!-- ================= CROP A PHOTO ================= -->
+<div class="modal" id="crop-modal" hidden>
+    <div class="modal-card">
+        <div class="card-head">
+            <h2 id="crop-title">Crop the photo</h2>
+            <p>
+                Drag the square over the face and use the slider to size it.
+                Only what is inside the square is read.
+            </p>
+        </div>
+
+        <div class="crop-stage" id="crop-stage">
+            <img id="crop-image" alt="Photo to crop">
+            <div class="crop-box" id="crop-box"></div>
+        </div>
+
+        <label class="crop-size">
+            Square size
+            <input type="range" id="crop-size" min="30" max="95" value="82">
+        </label>
+
+        <div class="actions">
+            <button id="crop-apply" class="primary">Use this crop</button>
+            <button id="crop-whole" class="ghost">Use whole photo</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= HOW TO HOLD THE CUBE ================= -->
+<div class="modal" id="guide-modal" hidden>
+    <div class="modal-card guide-card" role="dialog" aria-labelledby="guide-title">
+        <div class="card-head">
+            <h2 id="guide-title">How to hold the cube for each photo</h2>
+            <p>
+                Start every photo from the same grip: <strong>white on top, green facing you</strong>.
+                Then turn the whole cube as shown, so the face you photograph looks straight at the camera.
+            </p>
+        </div>
+
+        <div class="guide-tabs" id="guide-tabs" role="tablist"></div>
+
+        <div class="guide-body">
+            <div class="cube-viewport guide-viewport" id="guide-viewport">
+                <div class="cube-scene" id="guide-scene"></div>
+                <div class="guide-frame" aria-hidden="true"><span>camera</span></div>
+            </div>
+
+            <div class="guide-side">
+                <h3 id="guide-step-title"></h3>
+                <p id="guide-step-text"></p>
+
+                <div class="guide-photo-label">The photo should look like this:</div>
+                <div class="guide-photo" id="guide-photo"></div>
+
+                <div class="cube-controls">
+                    <button id="guide-prev" class="ghost small">&lsaquo; Prev</button>
+                    <button id="guide-replay" class="ghost small">Replay</button>
+                    <button id="guide-next" class="primary small">Next &rsaquo;</button>
+                </div>
+            </div>
+        </div>
+
+        <p class="guide-note">
+            Got one wrong? No problem: the Check step notices a turned face and offers a button to turn it back.
+        </p>
+
+        <div class="actions">
+            <button id="guide-close" class="ghost">Close</button>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
